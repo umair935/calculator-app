@@ -1,49 +1,56 @@
-# 🧮 Calculator App
-A clean, modern calculator built with Flutter — inspired by iOS design.
+# Calculator App
+
+An iOS-style calculator built with Flutter.
 
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat&logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat&logo=dart&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-brightgreen?style=flat)
+![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20Web%20%7C%20Desktop-555?style=flat)
+[![Flutter CI](https://github.com/umair935/calculator-app/actions/workflows/flutter.yml/badge.svg)](https://github.com/umair935/calculator-app/actions/workflows/flutter.yml)
 
----
+<img src="screenshots/calculator.png" width="260" alt="Calculator screenshot"/>
 
-## ✨ Features
-- Basic operations — addition, subtraction, multiplication, division
-- Clean dark theme UI
-- Backspace button to delete last digit
-- Decimal point support
-- Responsive layout for all screen sizes
+## Features
 
----
+- Addition, subtraction, multiplication and division
+- Chained operations (`2 + 3 × 4 =` gives `20`, evaluated left to right like a phone calculator)
+- Percent, sign toggle, backspace and clear
+- Pending operation shown above the result
+- Clean results with no floating-point noise (`0.1 + 0.2` shows `0.3`)
+- Division by zero shows `Error` instead of a wrong number
+- Long results scale down to fit the screen
 
-## 📱 Screenshots
-<img src="Screenshot%202026-07-22%20141809.png" width="250"/>
+## Project structure
 
----
+```
+lib/
+  calculator_engine.dart   calculation logic, no Flutter dependency
+  main.dart                UI
+test/
+  calculator_engine_test.dart   unit tests for the engine
+  widget_test.dart              taps keys and checks the display
+```
 
-## 🚀 How to Run
+The calculation logic is kept separate from the UI so it can be tested on its own.
+
+## Getting started
+
 ```bash
-# Clone the repo
 git clone https://github.com/umair935/calculator-app.git
-# Go into the folder
-cd calculator_app
-# Install dependencies
+cd calculator-app
 flutter pub get
-# Run the app
 flutter run
 ```
 
----
+Run the tests:
 
-## 🛠️ Built With
-- [Flutter](https://flutter.dev) — UI framework
-- [Dart](https://dart.dev) — Programming language
+```bash
+flutter test
+```
 
----
+## CI
 
-## 👨‍💻 Developer
-**Umair Aslam** — BSIT Student & Flutter Developer
+GitHub Actions runs `flutter analyze` and `flutter test` on every push and pull request, then builds the web version and uploads it as an artifact.
 
-📧 umairanxari935@gmail.com
+## Author
 
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=flat&logo=github&logoColor=white)](https://github.com/umair935)
+**Umair Aslam** · [GitHub](https://github.com/umair935) · [Portfolio](https://umair935-portfolio.vercel.app)

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'calculator_engine.dart';
+
 void main() {
   runApp(const CalculatorApp());
 }
@@ -12,7 +14,7 @@ class CalculatorApp extends StatelessWidget {
     return MaterialApp(
       title: 'Calculator',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(),
+      theme: ThemeData.dark(useMaterial3: true),
       home: const CalculatorScreen(),
     );
   }
@@ -26,81 +28,41 @@ class CalculatorScreen extends StatefulWidget {
 }
 
 class _CalculatorScreenState extends State<CalculatorScreen> {
-  String display = '0';
-  String firstNum = '';
-  String operator = '';
-  bool newNumber = false;
+  static const _background = Color(0xFF1C1C1E);
+  static const _digitColor = Color(0xFF333333);
+  static const _functionColor = Color(0xFFA5A5A5);
+  static const _operatorColor = Color(0xFFFF9500);
 
-  void onButton(String value) {
-    setState(() {
-      if (value == 'C') {
-        display = '0';
-        firstNum = '';
-        operator = '';
-        newNumber = false;
-      } else if (value == '⌫') {
-        if (display.length > 1) {
-          display = display.substring(0, display.length - 1);
-        } else {
-          display = '0';
-        }
-      } else if (['+', '-', '×', '÷'].contains(value)) {
-        firstNum = display;
-        operator = value;
-        newNumber = true;
-      } else if (value == '=') {
-        double a = double.parse(firstNum);
-        double b = double.parse(display);
-        double result = 0;
-        if (operator == '+') result = a + b;
-        if (operator == '-') result = a - b;
-        if (operator == '×') result = a * b;
-        if (operator == '÷') result = b != 0 ? a / b : 0;
-        display = result % 1 == 0
-            ? result.toInt().toString()
-            : result.toString();
-        firstNum = '';
-        operator = '';
-        newNumber = false;
-      } else if (value == '.') {
-        if (!display.contains('.')) display += '.';
-      } else {
-        if (display == '0' || newNumber) {
-          display = value;
-          newNumber = false;
-        } else {
-          display += value;
-        }
-      }
-    });
-  }
+  final _engine = CalculatorEngine();
 
-  Widget btn(String label, {Color? color}) {
+  void _onPressed(String key) => setState(() => _engine.press(key));
+
+  Widget _button(String label, {Color color = _digitColor, Color textColor = Colors.white}) {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.all(6),
         child: ElevatedButton(
+          key: ValueKey('key_$label'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: color ?? const Color(0xFF333333),
+            backgroundColor: color,
             padding: const EdgeInsets.symmetric(vertical: 22),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
-          onPressed: () => onButton(label),
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 22, color: Colors.white),
-          ),
+          onPressed: () => _onPressed(label),
+          child: Text(label, style: TextStyle(fontSize: 22, color: textColor)),
         ),
       ),
     );
   }
 
+  Widget _function(String label) => _button(label, color: _functionColor, textColor: Colors.black);
+
+  Widget _operator(String label) => _button(label, color: _operatorColor);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1C1C1E),
+      backgroundColor: _background,
       body: SafeArea(
         child: Column(
           children: [
@@ -113,12 +75,21 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      firstNum.isEmpty ? '' : '$firstNum $operator',
+                      _engine.expression,
+                      key: const ValueKey('expression'),
                       style: const TextStyle(fontSize: 20, color: Colors.grey),
                     ),
-                    Text(
-                      display,
-                      style: const TextStyle(fontSize: 52, color: Colors.white, fontWeight: FontWeight.w300),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _engine.display,
+                        key: const ValueKey('display'),
+                        style: const TextStyle(
+                          fontSize: 56,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w300,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -128,20 +99,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               padding: const EdgeInsets.all(12),
               child: Column(
                 children: [
-                  Row(children: [
-                    btn('C', color: const Color(0xFFA5A5A5)),
-                    btn('⌫', color: const Color(0xFFA5A5A5)),
-                    btn('%', color: const Color(0xFFA5A5A5)),
-                    btn('÷', color: const Color(0xFFFF9500)),
-                  ]),
-                  Row(children: [btn('7'), btn('8'), btn('9'), btn('×', color: const Color(0xFFFF9500))]),
-                  Row(children: [btn('4'), btn('5'), btn('6'), btn('-', color: const Color(0xFFFF9500))]),
-                  Row(children: [btn('1'), btn('2'), btn('3'), btn('+', color: const Color(0xFFFF9500))]),
-                  Row(children: [
-                    btn('0'),
-                    btn('.'),
-                    btn('=', color: const Color(0xFFFF9500)),
-                  ]),
+                  Row(children: [_function('C'), _function('⌫'), _function('%'), _operator('÷')]),
+                  Row(children: [_button('7'), _button('8'), _button('9'), _operator('×')]),
+                  Row(children: [_button('4'), _button('5'), _button('6'), _operator('-')]),
+                  Row(children: [_button('1'), _button('2'), _button('3'), _operator('+')]),
+                  Row(children: [_button('±'), _button('0'), _button('.'), _operator('=')]),
                 ],
               ),
             ),
