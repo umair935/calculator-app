@@ -51,6 +51,6 @@ flutter test
 
 GitHub Actions runs `flutter analyze` and `flutter test` on every push and pull request, then builds the web version and uploads it as an artifact.
 
-## Author
+## License
 
-**Umair Aslam** · [GitHub](https://github.com/umair935) · [Portfolio](https://umair935-portfolio.vercel.app)
+MIT
